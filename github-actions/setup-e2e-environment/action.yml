@@ -174,12 +174,12 @@ runs:
     - name: Verify that UI is up and running standalone
       uses: HSLdevcom/jore4-tools/github-actions/healthcheck@main
       with:
-        command: "curl --fail http://localhost:3302 --output /dev/null --silent"
+        command: "curl --fail http://localhost:3302 --output /dev/null --silent  --show-error"
 
     - name: Verify that UI is up and running through proxy
       uses: HSLdevcom/jore4-tools/github-actions/healthcheck@main
       with:
-        command: "curl --fail https://e2e.local.jore.hsldev.com --output /dev/null --silent"
+        command: "curl --fail https://e2e.local.jore.hsldev.com --output /dev/null --silent  --show-error"
 
     - name: Verify that postgresql is up and running
       id: verify_postgresql_started
@@ -230,35 +230,35 @@ runs:
     - name: Verify that hasura is up and running standalone
       uses: HSLdevcom/jore4-tools/github-actions/healthcheck@main
       with:
-        command: "curl --fail http://localhost:3201/healthz --output /dev/null --silent"
+        command: "curl --fail http://localhost:3201/healthz --output /dev/null --silent  --show-error"
 
     - name: Verify that hasura is up and running through proxy
       uses: HSLdevcom/jore4-tools/github-actions/healthcheck@main
       with:
         command:
           "curl --fail https://e2e.local.jore.hsldev.com/api/graphql/healthz --output
-          /dev/null --silent"
+          /dev/null --silent  --show-error"
 
     - name: Verify that auth backend is up and running standalone
       uses: HSLdevcom/jore4-tools/github-actions/healthcheck@main
       with:
         command:
           "curl --fail http://localhost:3200/actuator/health --output /dev/null
-          --silent"
+          --silent  --show-error"
 
     - name: Verify that auth backend has access to database
       uses: HSLdevcom/jore4-tools/github-actions/healthcheck@main
       with:
         command:
           "curl --fail http://localhost:3200/public/v1/login --output /dev/null
-          --silent"
+          --silent  --show-error"
 
     - name: Verify that auth backend is up and running through proxy
       uses: HSLdevcom/jore4-tools/github-actions/healthcheck@main
       with:
         command:
           "curl --fail https://e2e.local.jore.hsldev.com/api/auth/actuator/health --output
-          /dev/null --silent"
+          /dev/null --silent  --show-error"
 
     - name: Verify that jore3 importer is up and running standalone
       if: ${{ inputs.start_jore3_importer == 'true' }}
@@ -266,7 +266,7 @@ runs:
       with:
         command:
           "curl --fail http://localhost:3004/actuator/health --output /dev/null
-          --silent"
+          --silent  --show-error"
 
     - name: Verify that cypress test container is up and running standalone
       uses: HSLdevcom/jore4-tools/github-actions/healthcheck@main
@@ -278,20 +278,20 @@ runs:
       with:
         command:
           "curl --fail http://localhost:3008/actuator/health --output /dev/null
-          --silent"
+          --silent  --show-error"
 
     - name: Verify that hastus importer is up and running through proxy
       uses: HSLdevcom/jore4-tools/github-actions/healthcheck@main
       with:
         command:
           "curl --fail https://e2e.local.jore.hsldev.com/api/hastus/actuator/health --output
-          /dev/null --silent"
+          /dev/null --silent  --show-error"
 
     - name: Verify that timetables-api is up and running standalone
       uses: HSLdevcom/jore4-tools/github-actions/healthcheck@main
       with:
         command: "curl --fail http://localhost:3009/actuator/health --output
-          /dev/null --silent"
+          /dev/null --silent  --show-error"
 
     - name: Verify that map matching database is up and running standalone
       uses: HSLdevcom/jore4-tools/github-actions/healthcheck@main
@@ -303,20 +303,20 @@ runs:
       with:
         command:
           "curl --fail http://localhost:3005/actuator/health --output /dev/null
-          --silent"
+          --silent  --show-error"
 
     - name: Verify that map matching server is up and running through proxy
       uses: HSLdevcom/jore4-tools/github-actions/healthcheck@main
       with:
         command:
           "curl --fail https://e2e.local.jore.hsldev.com/api/mapmatching/actuator/health
-          --output /dev/null --silent"
+          --output /dev/null --silent  --show-error"
 
     - name: Verify that tiamat is up and running standalone
       uses: HSLdevcom/jore4-tools/github-actions/healthcheck@main
       with:
         command: "curl --fail http://localhost:3010/actuator/health --output
-          /dev/null --silent"
+          /dev/null --silent  --show-error"
 
     - name: Reload Hasura metadata to re-establish connection to Tiamat
       # Hasura remote schema will break if it cannot establish connection on startup. Force reload after everything is running.
