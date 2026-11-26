@@ -13,10 +13,13 @@ jobs:
   test-e2e-setup-action:
     runs-on: ubuntu-26.04
 
+    env:
+      MIGRATED_HASURA_IMAGE: "crjore4prod001.azurecr.io/jore4-hsl-hasura:main-metadata-2026-12-02-ad4b4563552fe40d943256d7d113e555a73efa53"
+
     strategy:
       matrix:
         include:
-          # no overwrites for images
+          # no overwrites beyond the migrated baseline
           - ui-docker-image: ""
             hasura-docker-image: ""
             auth-docker-image: ""
@@ -40,9 +43,9 @@ jobs:
             cypress-docker-image: ""
             hastus-docker-image: ""
             custom-docker-compose: ""
-          # use custom docker-compose file
+          # custom Compose must override a legacy Hasura image with the migrated image
           - ui-docker-image: ""
-            hasura-docker-image: ""
+            hasura-docker-image: "crjore4prod001.azurecr.io/jore4-hsl-hasura:latest"
             auth-docker-image: ""
             jore3importer-docker-image: ""
             testdb-docker-image: ""
@@ -51,7 +54,7 @@ jobs:
             mapmatchingdb-docker-image: ""
             cypress-docker-image: ""
             hastus-docker-image: ""
-            custom-docker-compose: "custom-compose.yml" # this overwrites the hasura image to be "jore4-hasura:latest"
+            custom-docker-compose: "custom-compose.yml"
 
     steps:
       - name: Checkout code
@@ -59,25 +62,27 @@ jobs:
 
       - name: Create a temporary custom docker compose file for testing
         run: |
-          touch custom-compose.yml
-          echo "services:" >> custom-compose.yml
-          echo "  jore4-hasura:" >> custom-compose.yml
-          echo "    image: 'crjore4prod001.azurecr.io/jore4-hsl-hasura:latest'" >> custom-compose.yml
+          awk -v image="$MIGRATED_HASURA_IMAGE" '
+            { print }
+            /^  jore4-hasura:$/ { print "    image: \"" image "\"" }
+          ' .github/docker-compose.ci.yml > custom-compose.yml
 
       - name: start e2e env
         uses: ./github-actions/setup-e2e-environment
         with:
           ui_version: ${{ matrix.ui-docker-image }}
-          hasura_version: ${{ matrix.hasura-docker-image }}
+          hasura_version: ${{ matrix.hasura-docker-image || env.MIGRATED_HASURA_IMAGE }}
           auth_version: ${{ matrix.auth-docker-image }}
           jore3importer_version: ${{ matrix.jore3importer-docker-image }}
           testdb_version: ${{ matrix.testdb-docker-image }}
           mssqltestdb_version: ${{ matrix.mssqltestdb-docker-image }}
           mapmatching_version: ${{ matrix.mapmatching-docker-image }}
           mapmatchingdb_version: ${{ matrix.mapmatchingdb-docker-image }}
-          cypress_version: ${{ matrix.cypress-docker-image }}
+          cypress_version: ${{ matrix.cypress-docker-image || 'crjore4prod001.azurecr.io/jore4-cypress:use-main-db-2026-12-02-55ab2dac42669b2085ed90ba943372deefb34140' }}
           hastus_version: ${{ matrix.hastus-docker-image }}
-          custom_docker_compose: ${{ matrix.custom-docker-compose }}
+          tiamat_version: "crjore4prod001.azurecr.io/jore4-tiamat:use-main-database-2026-12-01-d439a58d269dc68f5bf0fbff17170c865eb9b158"
+          timetablesapi_version: "crjore4prod001.azurecr.io/jore4-timetables-api:use-main-database-my-2026-12-01-e5a40c12df60247c150346486f53ed98fb5a6353"
+          custom_docker_compose: ${{ matrix.custom-docker-compose || '.github/docker-compose.ci.yml' }}
 
       - name: Check that correct version of UI is running
         run: |
@@ -95,19 +100,13 @@ jobs:
           fi
 
       - name:
-          Check that correct version of HASURA is running (overwritten by custom
-          docker compose file)
+          Check that migrated HASURA is running (including custom docker
+          compose override)
         run: |
           HASURA_DEPLOYED_VERSION=`docker inspect --format='{{.Config.Image}}' hasura`
-          if [[ "${{ matrix.custom-docker-compose }}" == "" && "$HASURA_DEPLOYED_VERSION" == "crjore4prod001.azurecr.io/jore4-hsl-hasura:latest" ]]
+          if [[ "$HASURA_DEPLOYED_VERSION" != "$MIGRATED_HASURA_IMAGE" ]]
           then
-            echo "Error! The docker image version shouldn't have been overwritten!"
-            exit 1
-          fi
-
-          if [[ "${{ matrix.custom-docker-compose }}" != "" && "$HASURA_DEPLOYED_VERSION" != "crjore4prod001.azurecr.io/jore4-hsl-hasura:latest" ]]
-          then
-            echo "Error! The docker image version should've been overwritten!"
+            echo "Error! Expected Hasura image $MIGRATED_HASURA_IMAGE, got $HASURA_DEPLOYED_VERSION"
             exit 1
           fi
 

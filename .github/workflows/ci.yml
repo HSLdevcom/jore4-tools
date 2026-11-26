@@ -11,4 +11,9 @@ jobs:
     name: Test run E2E tests workflow
     uses: ./.github/workflows/shared-run-e2e.yml
     with:
+      custom_docker_compose: '.github/docker-compose.ci.yml'
+      tiamat_version: "crjore4prod001.azurecr.io/jore4-tiamat:use-main-database-2026-12-01-d439a58d269dc68f5bf0fbff17170c865eb9b158"
+      hasura_version: "crjore4prod001.azurecr.io/jore4-hsl-hasura:main-metadata-2026-12-02-ad4b4563552fe40d943256d7d113e555a73efa53"
+      cypress_version: "crjore4prod001.azurecr.io/jore4-cypress:use-main-db-2026-12-02-55ab2dac42669b2085ed90ba943372deefb34140"
+      timetablesapi_version: 'crjore4prod001.azurecr.io/jore4-timetables-api:use-main-database-my-2026-12-01-e5a40c12df60247c150346486f53ed98fb5a6353'
       test-tags: ""
